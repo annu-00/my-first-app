@@ -1,0 +1,1119 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>フレーズ帳アプリ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --bg: #f3efe6;
+        --bg-deep: #e9e2d2;
+        --surface: #fffdf8;
+        --surface-2: #f8f3e8;
+        --ink: #1d2420;
+        --ink-soft: #4c554f;
+        --ink-faint: #7a847d;
+        --line: #ddd3bd;
+        --green: #17452f;
+        --green-deep: #0f3321;
+        --green-soft: #e3ecdf;
+        --gold: #b98a1d;
+        --gold-soft: #f6ecd2;
+        --accent: #b4551f;
+        --accent-soft: #fbe9dc;
+        --on-green: #f7f2e4;
+        --on-green-soft: #cfdcc9;
+        --shadow: 0 10px 28px rgba(23, 69, 47, .12), 0 2px 6px rgba(23, 69, 47, .08);
+        --radius-lg: 20px;
+        --radius-md: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131714;
+          --bg-deep: #0e120f;
+          --surface: #1e2420;
+          --surface-2: #252c27;
+          --ink: #eef1ea;
+          --ink-soft: #c3cbc0;
+          --ink-faint: #8f9a90;
+          --line: #39423b;
+          --green: #2e6b4a;
+          --green-deep: #1c4a31;
+          --green-soft: #243528;
+          --gold: #d9ab3c;
+          --gold-soft: #3a3220;
+          --accent: #e08a52;
+          --accent-soft: #3d2b1e;
+          --on-green: #f2efdf;
+          --on-green-soft: #bcd0b4;
+          --shadow: 0 10px 28px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ---------- Lead ---------- */
+      .lead {
+        background: var(--green-deep);
+        color: var(--on-green);
+        margin: 0 -16px;
+        padding: 28px 20px 26px;
+        border-radius: 0 0 28px 28px;
+      }
+      .lead-inner { max-width: 728px; margin: 0 auto; }
+      .shop-line {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 12px; font-weight: 700; letter-spacing: .14em;
+        color: var(--on-green-soft); margin: 0 0 10px;
+      }
+      .shop-line::before { content: ""; width: 22px; height: 2px; background: var(--gold); border-radius: 2px; }
+      h1 {
+        font-family: "Noto Serif JP", "Hiragino Mincho ProN", serif;
+        font-size: 26px; line-height: 1.35; font-weight: 700; margin: 0 0 8px;
+      }
+      .lead p.sub { margin: 0; font-size: 14.5px; color: var(--on-green-soft); }
+      .lead .how {
+        display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px;
+      }
+      .how span {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-size: 12.5px; font-weight: 500;
+        border: 1px solid rgba(247,242,228,.35); border-radius: 999px;
+        padding: 6px 12px; color: var(--on-green);
+      }
+      .how b {
+        display: inline-grid; place-items: center;
+        width: 18px; height: 18px; border-radius: 50%;
+        background: var(--gold); color: #221a05; font-size: 11px; font-weight: 900;
+        flex: none;
+      }
+
+      /* ---------- Scene selector ---------- */
+      .scene-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        margin: 26px 2px 12px;
+      }
+      .scene-head h2 { font-size: 16px; margin: 0; font-weight: 900; }
+      .scene-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); }
+
+      .scenes {
+        display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      }
+      .scene-btn {
+        appearance: none; cursor: pointer; text-align: left;
+        background: var(--surface); color: var(--ink);
+        border: 2px solid var(--line); border-radius: var(--radius-lg);
+        padding: 14px 14px 12px; min-height: 108px;
+        display: flex; flex-direction: column; gap: 8px;
+        font-family: inherit;
+        transition: border-color .15s ease, background .15s ease, transform .15s ease;
+      }
+      .scene-btn:active { transform: scale(.98); }
+      .scene-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .scene-btn .icon {
+        width: 40px; height: 40px; border-radius: 12px;
+        display: grid; place-items: center;
+        background: var(--green-soft); color: var(--green);
+      }
+      @media (prefers-color-scheme: dark) { .scene-btn .icon { color: #9fd3ae; } }
+      .scene-btn .icon svg { width: 22px; height: 22px; }
+      .scene-btn .jp { font-size: 16px; font-weight: 900; line-height: 1.3; }
+      .scene-btn .en { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--ink-faint); text-transform: uppercase; }
+      .scene-btn[aria-selected="true"] {
+        background: var(--green); border-color: var(--green); color: var(--on-green);
+        box-shadow: var(--shadow);
+      }
+      .scene-btn[aria-selected="true"] .icon { background: rgba(247,242,228,.16); color: var(--on-green); }
+      .scene-btn[aria-selected="true"] .en { color: var(--on-green-soft); }
+
+      /* ---------- Situation strip ---------- */
+      .situation {
+        margin-top: 18px;
+        background: var(--gold-soft);
+        border-radius: var(--radius-md);
+        padding: 12px 16px;
+        font-size: 13.5px; color: var(--ink-soft);
+        display: flex; gap: 10px; align-items: flex-start;
+      }
+      .situation strong { color: var(--ink); white-space: nowrap; }
+      .situation svg { width: 18px; height: 18px; flex: none; margin-top: 3px; color: var(--gold); }
+
+      /* ---------- Phrase cards ---------- */
+      .phrases { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+      .phrase {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        padding: 18px 16px 16px 18px;
+        display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: start;
+      }
+      .phrase .num {
+        grid-column: 1 / -1;
+        font-size: 11px; font-weight: 900; letter-spacing: .12em; color: var(--accent);
+      }
+      .phrase .en-text {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 23px; line-height: 1.3; font-weight: 700; margin: 0;
+        overflow-wrap: break-word;
+      }
+      .phrase .ja-text { margin: 2px 0 0; font-size: 14.5px; color: var(--ink-soft); }
+      .phrase .when { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-faint); }
+      .phrase .when::before { content: "使うとき："; font-weight: 700; }
+
+      .speak-btn {
+        appearance: none; cursor: pointer; border: none;
+        width: 60px; height: 60px; border-radius: 50%;
+        background: var(--accent); color: #fff;
+        display: grid; place-items: center; flex: none;
+        box-shadow: 0 6px 16px rgba(180, 85, 31, .35);
+        transition: transform .15s ease, background .15s ease;
+      }
+      .speak-btn svg { width: 27px; height: 27px; }
+      .speak-btn:active { transform: scale(.94); }
+      .speak-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+      .speak-btn .lbl { font-size: 9.5px; font-weight: 900; letter-spacing: .04em; margin-top: 1px; line-height: 1; }
+      .speak-btn.speaking { background: var(--green); animation: pulse 1s ease-in-out infinite; }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(23,69,47,.35); }
+        50% { box-shadow: 0 0 0 10px rgba(23,69,47,0); }
+      }
+      .speak-wrap { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+      .speak-cap { font-size: 11px; color: var(--ink-faint); font-weight: 700; white-space: nowrap; }
+
+      .fade-in { animation: fadeIn .28s ease both; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+      /* ---------- Practice strip ---------- */
+      .practice {
+        margin-top: 22px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-lg); padding: 16px 18px;
+        display: flex; gap: 14px; align-items: center; flex-wrap: wrap;
+      }
+      .practice .txt { flex: 1 1 220px; }
+      .practice h3 { margin: 0 0 2px; font-size: 14.5px; font-weight: 900; }
+      .practice p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+      .speed-toggle {
+        display: inline-flex; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 4px; gap: 4px;
+      }
+      .speed-toggle button {
+        appearance: none; border: none; cursor: pointer; font-family: inherit;
+        background: transparent; color: var(--ink-soft);
+        font-size: 13px; font-weight: 700; border-radius: 999px; padding: 8px 16px; min-height: 40px;
+      }
+      .speed-toggle button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+      .speed-toggle button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      /* ---------- Quiz ---------- */
+      .quiz-head {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+        margin: 30px 2px 12px;
+      }
+      .quiz-head h2 { font-size: 16px; margin: 0; font-weight: 900; }
+      .quiz-head p { margin: 0; font-size: 12.5px; color: var(--ink-faint); white-space: nowrap; }
+      .quiz {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow);
+        padding: 20px 18px 18px; overflow: hidden; position: relative;
+      }
+      .sound-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px dashed var(--line);
+      }
+      .sound-row .sound-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); display: flex; align-items: center; gap: 7px; }
+      .sound-row .sound-label svg { width: 17px; height: 17px; color: var(--gold); flex: none; }
+      .sound-toggle {
+        display: inline-flex; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 999px; padding: 3px; gap: 3px;
+      }
+      .sound-toggle button {
+        appearance: none; border: none; cursor: pointer; font-family: inherit;
+        background: transparent; color: var(--ink-soft);
+        font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 13px; min-height: 34px;
+      }
+      .sound-toggle button[aria-pressed="true"] { background: var(--green); color: var(--on-green); }
+      .sound-toggle button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+      /* ---------- Celebration stamp & confetti ---------- */
+      .stamp {
+        position: absolute; top: 16px; right: 16px; z-index: 5;
+        width: 108px; height: 108px; border-radius: 50%;
+        border: 3px solid var(--accent); background: var(--accent-soft);
+        color: var(--accent);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        transform: rotate(-12deg);
+        pointer-events: none; text-align: center;
+        animation: stampLife 1.9s ease forwards;
+      }
+      .stamp::after {
+        content: ""; position: absolute; inset: 5px; border-radius: 50%;
+        border: 1.5px dashed currentColor; opacity: .65;
+      }
+      .stamp svg { width: 26px; height: 26px; }
+      .stamp .stamp-word { font-size: 15px; font-weight: 900; line-height: 1.25; letter-spacing: .02em; }
+      .stamp .stamp-sub { font-size: 9px; font-weight: 900; letter-spacing: .22em; }
+      .stamp.big {
+        width: 138px; height: 138px; top: 50%; right: auto; left: 50%;
+        transform: translate(-50%, -50%) rotate(-10deg);
+        animation-name: stampLifeBig;
+      }
+      .stamp.big svg { width: 34px; height: 34px; }
+      .stamp.big .stamp-word { font-size: 19px; }
+      .stamp.big .stamp-sub { font-size: 10.5px; }
+      @keyframes stampLife {
+        0% { opacity: 0; transform: rotate(-12deg) scale(2.1); }
+        14% { opacity: 1; transform: rotate(-12deg) scale(.94); }
+        22% { transform: rotate(-12deg) scale(1.04); }
+        30% { transform: rotate(-12deg) scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: rotate(-12deg) scale(1); }
+      }
+      @keyframes stampLifeBig {
+        0% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(2.1); }
+        14% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(.94); }
+        22% { transform: translate(-50%, -50%) rotate(-10deg) scale(1.04); }
+        30% { transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -50%) rotate(-10deg) scale(1); }
+      }
+      .confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+      .confetti-piece {
+        position: absolute; top: -14px; width: 9px; height: 13px; border-radius: 2px;
+        animation: confettiFall 2.4s ease-in forwards;
+      }
+      .confetti-piece.round { border-radius: 50%; width: 9px; height: 9px; }
+      @keyframes confettiFall {
+        0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+        85% { opacity: 1; }
+        100% { transform: translate(var(--drift, 0px), 460px) rotate(560deg); opacity: 0; }
+      }
+      .quiz-intro p { margin: 0 0 6px; font-size: 14px; color: var(--ink-soft); }
+      .quiz-intro p strong { color: var(--ink); }
+      .quiz-scopes {
+        display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 16px;
+      }
+      .scope-btn {
+        appearance: none; cursor: pointer; font-family: inherit;
+        border: 2px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
+        border-radius: 999px; padding: 9px 14px; font-size: 13px; font-weight: 700; min-height: 42px;
+      }
+      .scope-btn[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+      .scope-btn:focus-visible, .quiz-start:focus-visible, .quiz-next:focus-visible, .quiz-again:focus-visible, .option-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+      .scope-btn small { font-weight: 500; opacity: .85; }
+      .quiz-start, .quiz-next, .quiz-again {
+        appearance: none; cursor: pointer; border: none; font-family: inherit;
+        background: var(--accent); color: #fff; font-weight: 900; font-size: 15px;
+        border-radius: 999px; padding: 13px 26px; min-height: 48px;
+        box-shadow: 0 6px 16px rgba(180,85,31,.30);
+      }
+      .quiz-start:active, .quiz-next:active, .quiz-again:active { transform: scale(.97); }
+      .quiz-meta {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        font-size: 12.5px; font-weight: 900; letter-spacing: .04em; color: var(--ink-faint);
+      }
+      .quiz-meta .score-chip { color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 4px 10px; letter-spacing: 0; }
+      @media (prefers-color-scheme: dark) { .quiz-meta .score-chip { color: #9fd3ae; } }
+      .quiz-progress { height: 8px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; margin: 10px 0 18px; overflow: hidden; }
+      .quiz-progress i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .3s ease; }
+      .quiz-scene-tag {
+        display: inline-block; font-size: 11px; font-weight: 900; letter-spacing: .08em;
+        color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 4px 10px; margin-bottom: 10px;
+      }
+      .quiz-q-label { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--ink-faint); }
+      .quiz-prompt-row { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+      .quiz-prompt { margin: 0; font-size: 21px; line-height: 1.45; font-weight: 900; overflow-wrap: break-word; }
+      .quiz-prompt.is-en { font-family: Georgia, "Times New Roman", serif; font-size: 23px; line-height: 1.35; }
+      .quiz-listen {
+        appearance: none; cursor: pointer; border: none; flex: none;
+        width: 48px; height: 48px; border-radius: 50%;
+        background: var(--accent); color: #fff; display: grid; place-items: center;
+        box-shadow: 0 5px 12px rgba(180,85,31,.32);
+      }
+      .quiz-listen svg { width: 22px; height: 22px; }
+      .quiz-listen.speaking { background: var(--green); animation: pulse 1s ease-in-out infinite; }
+      .quiz-options { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 10px; }
+      .option-btn {
+        appearance: none; cursor: pointer; font-family: inherit; text-align: left; width: 100%;
+        background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--line); border-radius: var(--radius-md);
+        padding: 13px 14px; min-height: 52px;
+        display: flex; gap: 10px; align-items: flex-start;
+        font-size: 15.5px; font-weight: 700; line-height: 1.45; overflow-wrap: break-word;
+      }
+      .option-btn .mark {
+        flex: none; width: 24px; height: 24px; border-radius: 50%;
+        border: 2px solid var(--line); background: var(--surface);
+        display: grid; place-items: center; font-size: 12px; font-weight: 900; color: var(--ink-faint); margin-top: 1px;
+      }
+      .option-btn.is-en { font-family: Georgia, "Times New Roman", serif; font-size: 17.5px; }
+      .option-btn:not(:disabled):active { transform: scale(.99); }
+      .option-btn:disabled { cursor: default; opacity: 1; }
+      .option-btn.is-correct { border-color: var(--green); background: var(--green-soft); }
+      .option-btn.is-correct .mark { background: var(--green); border-color: var(--green); color: #fff; }
+      .option-btn.is-wrong { border-color: var(--accent); background: var(--accent-soft); }
+      .option-btn.is-wrong .mark { background: var(--accent); border-color: var(--accent); color: #fff; }
+      .option-btn.is-dim { opacity: .55; }
+      .quiz-feedback {
+        margin-top: 14px; border-radius: var(--radius-md); padding: 13px 14px;
+        font-size: 14px; display: none; gap: 10px; align-items: flex-start;
+      }
+      .quiz-feedback.show { display: flex; }
+      .quiz-feedback.ok { background: var(--green-soft); }
+      .quiz-feedback.ng { background: var(--accent-soft); }
+      .quiz-feedback .fb-icon { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 14px; margin-top: 1px; }
+      .quiz-feedback.ok .fb-icon { background: var(--green); }
+      .quiz-feedback.ng .fb-icon { background: var(--accent); }
+      .quiz-feedback p { margin: 0; }
+      .quiz-feedback .fb-en { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 16.5px; }
+      .quiz-actions { margin-top: 16px; display: flex; justify-content: flex-end; }
+      .quiz-result { text-align: center; padding: 8px 0 2px; }
+      .quiz-result .big-score { font-family: "Noto Serif JP", serif; font-size: 44px; font-weight: 700; line-height: 1.1; margin: 6px 0 4px; }
+      .quiz-result .big-score small { font-size: 20px; color: var(--ink-faint); }
+      .quiz-result .result-msg { margin: 0 0 4px; font-size: 16px; font-weight: 900; }
+      .quiz-result .result-sub { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+      .quiz-review { list-style: none; margin: 18px 0 0; padding: 0; text-align: left; display: grid; gap: 8px; }
+      .quiz-review li {
+        display: flex; gap: 10px; align-items: flex-start;
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 10px 12px;
+      }
+      .quiz-review .r-mark { flex: none; width: 22px; height: 22px; border-radius: 50%; color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 900; margin-top: 2px; }
+      .quiz-review .r-mark.ok { background: var(--green); }
+      .quiz-review .r-mark.ng { background: var(--accent); }
+      .quiz-review .r-en { font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 15px; margin: 0; overflow-wrap: break-word; }
+      .quiz-review .r-ja { font-size: 12.5px; color: var(--ink-soft); margin: 1px 0 0; }
+      .quiz-result .quiz-again { margin-top: 18px; }
+      .quiz-quit {
+        appearance: none; border: none; background: none; cursor: pointer; font-family: inherit;
+        color: var(--ink-faint); font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 6px 4px;
+      }
+
+      .note { margin: 18px 2px 0; font-size: 12px; color: var(--ink-faint); }
+
+      @media (max-width: 520px) {
+        h1 { font-size: 23px; }
+        .scenes { gap: 8px; }
+        .scene-btn { padding: 12px 10px 10px; min-height: 100px; border-radius: 16px; }
+        .scene-btn .jp { font-size: 14.5px; }
+        .scene-btn .en { font-size: 10px; }
+        .phrase .en-text { font-size: 21px; }
+        .speak-btn { width: 56px; height: 56px; }
+        .quiz { padding: 16px 14px 14px; }
+        .quiz-prompt { font-size: 19px; }
+        .quiz-prompt.is-en { font-size: 21px; }
+        .quiz-result .big-score { font-size: 38px; }
+        .quiz-head p { white-space: normal; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fade-in, .speak-btn.speaking { animation: none; }
+        .scene-btn, .speak-btn { transition: none; }
+        .stamp { animation-duration: .01s; }
+        .confetti-piece { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="lead">
+        <div class="lead-inner">
+          <p class="shop-line">TULLY'S COFFEE ・ 接客英語</p>
+          <h1>外国人のお客様への<br />接客フレーズ帳</h1>
+          <p class="sub">場面を選ぶと、そのまま使えるていねいな英語が出てきます。スピーカーボタンで発音も確認できて、下のクイズで覚えたかチェックもできます。</p>
+          <div class="how" aria-hidden="true">
+            <span><b>1</b>場面を選ぶ</span>
+            <span><b>2</b>フレーズを見る</span>
+            <span><b>3</b>音声で聞く</span>
+            <span><b>4</b>クイズで確認</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="scene-head">
+        <h2>場面を選んでください</h2>
+        <p>全3場面 ・ 各3フレーズ</p>
+      </div>
+
+      <div class="scenes" role="tablist" aria-label="場面の選択" id="sceneList"></div>
+
+      <div class="situation" id="situation" role="note"></div>
+
+      <ol class="phrases" id="phraseList"></ol>
+
+      <section class="practice" aria-label="読み上げ速度の切り替え">
+        <div class="txt">
+          <h3>読み上げの速さ</h3>
+          <p>練習したいときは「ゆっくり」がおすすめです。お客様の前では「ふつう」で聞き直せます。</p>
+        </div>
+        <div class="speed-toggle" role="group" aria-label="読み上げ速度">
+          <button type="button" id="speedNormal" aria-pressed="true">ふつう</button>
+          <button type="button" id="speedSlow" aria-pressed="false">ゆっくり</button>
+        </div>
+      </section>
+
+      <div class="quiz-head">
+        <h2>フレーズクイズ</h2>
+        <p>3択クイズ</p>
+      </div>
+
+      <section class="quiz" aria-label="フレーズクイズ" id="quizSection">
+        <div class="sound-row">
+          <span class="sound-label">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+            正解したときのお祝い効果音
+          </span>
+          <div class="sound-toggle" role="group" aria-label="お祝い効果音のオン・オフ">
+            <button type="button" id="soundOn" aria-pressed="true">オン</button>
+            <button type="button" id="soundOff" aria-pressed="false">オフ</button>
+          </div>
+        </div>
+        <div id="quizBody"></div>
+      </section>
+
+      <p class="note">※ 読み上げは端末の音声合成機能を使います。音が出る環境でご利用ください。金額やサイズは、実際の注文に合わせて言い換えてください。</p>
+    </div>
+
+    <script>
+      var SCENES = [
+        {
+          id: "order",
+          jp: "注文を聞く",
+          en: "Taking Orders",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 5.5c0-1 .8-1 .8-2M12 5.5c0-1 .8-1 .8-2"/></svg>',
+          situation: "お客様がレジに来て、メニューを見ているとき",
+          phrases: [
+            { en: "May I take your order?", ja: "ご注文をお伺いしてもよろしいですか？", when: "お客様がレジに立ったときの最初の一言" },
+            { en: "Would you like it hot or iced?", ja: "ホットとアイス、どちらになさいますか？", when: "コーヒーやラテの注文を受けたとき" },
+            { en: "What size would you like?", ja: "サイズはいかがなさいますか？", when: "ショート・トール・グランデを確認するとき" }
+          ]
+        },
+        {
+          id: "payment",
+          jp: "お会計",
+          en: "At the Register",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10.5h18"/><path d="M7 15.5h4"/></svg>',
+          situation: "注文が決まって、お支払いをお願いするとき",
+          phrases: [
+            { en: "Your total comes to 580 yen.", ja: "合計で580円でございます。", when: "金額を伝えるとき（金額は実際の合計に言い換えてください）" },
+            { en: "How would you like to pay?", ja: "お支払い方法はいかがなさいますか？", when: "現金・カード・電子マネーを確認するとき" },
+            { en: "Here is your change and receipt.", ja: "こちらがお釣りとレシートです。", when: "お釣りとレシートを渡すとき" }
+          ]
+        },
+        {
+          id: "pickup",
+          jp: "お渡し・お礼",
+          en: "Pickup & Thanks",
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9A5.4 5.4 0 0 1 12 6.6 5.4 5.4 0 0 1 21.3 12C19.5 16.4 12 21 12 21z"/></svg>',
+          situation: "ドリンクができあがって、お客様にお渡しするとき",
+          phrases: [
+            { en: "Thank you for waiting. Here is your drink.", ja: "お待たせいたしました。こちらがドリンクです。", when: "カウンターでドリンクを渡すとき" },
+            { en: "Please be careful, it is very hot.", ja: "熱いのでお気をつけください。", when: "ホットドリンクを渡すとき" },
+            { en: "Thank you very much. Have a nice day!", ja: "ありがとうございました。良い一日をお過ごしください！", when: "お客様が帰るときの締めの一言" }
+          ]
+        }
+      ];
+
+      var currentScene = 0;
+      var slowMode = false;
+      var speakingBtn = null;
+
+      var sceneList = document.getElementById("sceneList");
+      var situationEl = document.getElementById("situation");
+      var phraseList = document.getElementById("phraseList");
+
+      function stopSpeaking() {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        if (speakingBtn) { speakingBtn.classList.remove("speaking"); speakingBtn = null; }
+      }
+
+      function speak(text, btn) {
+        if (!("speechSynthesis" in window)) {
+          btn.setAttribute("aria-label", "この端末では読み上げに対応していません");
+          return;
+        }
+        if (speakingBtn === btn) { stopSpeaking(); return; }
+        stopSpeaking();
+        var utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = slowMode ? 0.65 : 0.92;
+        utter.pitch = 1;
+        var voices = window.speechSynthesis.getVoices();
+        for (var i = 0; i < voices.length; i++) {
+          if (voices[i].lang && voices[i].lang.indexOf("en") === 0) { utter.voice = voices[i]; break; }
+        }
+        speakingBtn = btn;
+        btn.classList.add("speaking");
+        utter.onend = function () { if (speakingBtn === btn) { btn.classList.remove("speaking"); speakingBtn = null; } };
+        utter.onerror = function () { if (speakingBtn === btn) { btn.classList.remove("speaking"); speakingBtn = null; } };
+        window.speechSynthesis.speak(utter);
+      }
+      if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = function () {};
+      }
+
+      function renderScenes() {
+        sceneList.innerHTML = "";
+        SCENES.forEach(function (scene, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "scene-btn";
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("aria-selected", idx === currentScene ? "true" : "false");
+          btn.innerHTML =
+            '<span class="icon">' + scene.icon + "</span>" +
+            '<span class="jp">' + scene.jp + "</span>" +
+            '<span class="en">' + scene.en + "</span>";
+          btn.addEventListener("click", function () {
+            if (currentScene === idx) return;
+            currentScene = idx;
+            stopSpeaking();
+            if (typeof resetQuizToIntro === "function") resetQuizToIntro();
+            renderScenes();
+            renderPhrases();
+          });
+          sceneList.appendChild(btn);
+        });
+      }
+
+      function renderPhrases() {
+        var scene = SCENES[currentScene];
+        situationEl.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>' +
+          "<span><strong>こんな場面：</strong>" + scene.situation + "</span>";
+        situationEl.classList.remove("fade-in");
+        void situationEl.offsetWidth;
+        situationEl.classList.add("fade-in");
+
+        phraseList.innerHTML = "";
+        scene.phrases.forEach(function (p, i) {
+          var li = document.createElement("li");
+          li.className = "phrase fade-in";
+          li.style.animationDelay = (i * 60) + "ms";
+
+          var num = document.createElement("p");
+          num.className = "num";
+          num.textContent = "PHRASE " + (i + 1) + " / 3";
+          li.appendChild(num);
+
+          var body = document.createElement("div");
+          var en = document.createElement("p");
+          en.className = "en-text";
+          en.lang = "en";
+          en.textContent = p.en;
+          var ja = document.createElement("p");
+          ja.className = "ja-text";
+          ja.textContent = p.ja;
+          var when = document.createElement("p");
+          when.className = "when";
+          when.textContent = p.when;
+          body.appendChild(en); body.appendChild(ja); body.appendChild(when);
+          li.appendChild(body);
+
+          var wrap = document.createElement("div");
+          wrap.className = "speak-wrap";
+          var sbtn = document.createElement("button");
+          sbtn.type = "button";
+          sbtn.className = "speak-btn";
+          sbtn.setAttribute("aria-label", "英語を読み上げる：" + p.en);
+          sbtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>' +
+            '<span class="lbl">LISTEN</span>';
+          sbtn.addEventListener("click", function () { speak(p.en, sbtn); });
+          var cap = document.createElement("span");
+          cap.className = "speak-cap";
+          cap.textContent = "読み上げ";
+          wrap.appendChild(sbtn); wrap.appendChild(cap);
+          li.appendChild(wrap);
+
+          phraseList.appendChild(li);
+        });
+      }
+
+      var speedNormal = document.getElementById("speedNormal");
+      var speedSlow = document.getElementById("speedSlow");
+      function setSpeed(slow) {
+        slowMode = slow;
+        speedNormal.setAttribute("aria-pressed", slow ? "false" : "true");
+        speedSlow.setAttribute("aria-pressed", slow ? "true" : "false");
+      }
+      speedNormal.addEventListener("click", function () { setSpeed(false); });
+      speedSlow.addEventListener("click", function () { setSpeed(true); });
+
+      /* ---------- Quiz ---------- */
+      var quizBody = document.getElementById("quizBody");
+      var quizScope = "scene"; /* "scene" | "all" */
+      var quizQuestions = [];
+      var quizIndex = 0;
+      var quizScore = 0;
+      var quizAnswered = false;
+      var quizHistory = [];
+
+      var SPEAKER_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5z" fill="currentColor" stroke="none"/><path d="M15 9.5a4 4 0 0 1 0 5"/><path d="M17.5 7a7.5 7.5 0 0 1 0 10"/></svg>';
+
+      /* ---------- Celebration (stamp + sound) ---------- */
+      var quizSection = document.getElementById("quizSection");
+      var soundOn = true;
+      var quizStreak = 0;
+      var audioCtx = null;
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      var soundOnBtn = document.getElementById("soundOn");
+      var soundOffBtn = document.getElementById("soundOff");
+      function setSound(on) {
+        soundOn = on;
+        soundOnBtn.setAttribute("aria-pressed", on ? "true" : "false");
+        soundOffBtn.setAttribute("aria-pressed", on ? "false" : "true");
+      }
+      soundOnBtn.addEventListener("click", function () { setSound(true); playJingle(0); });
+      soundOffBtn.addEventListener("click", function () { setSound(false); });
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) { try { audioCtx = new AC(); } catch (e) { return null; } }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(ctx, freq, start, dur, vol) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        var t = ctx.currentTime + start;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      }
+
+      /* Cheerful rising arpeggio; climbs higher as the streak grows */
+      function playJingle(streak) {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var shift = Math.min(streak, 3) * 2;
+        var scale = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16]; /* major scale semitones */
+        for (var k = 0; k < 4; k++) {
+          var f = 523.25 * Math.pow(2, (scale[k + shift]) / 12);
+          playTone(ctx, f, k * 0.09, 0.34, 0.16);
+        }
+        if (streak >= 2) playTone(ctx, 523.25 * Math.pow(2, (scale[Math.min(4 + shift, scale.length - 1)]) / 12), 0.38, 0.45, 0.14);
+      }
+
+      function playFanfare() {
+        var ctx = ensureAudio();
+        if (!ctx) return;
+        var seq = [523.25, 523.25, 523.25, 659.25, 783.99, 1046.5];
+        var times = [0, 0.13, 0.26, 0.39, 0.55, 0.72];
+        for (var i = 0; i < seq.length; i++) {
+          playTone(ctx, seq[i], times[i], i === seq.length - 1 ? 0.6 : 0.3, 0.17);
+        }
+        playTone(ctx, 1318.5, 0.86, 0.55, 0.12);
+      }
+
+      var STAR_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6l2.8 5.9 6.5.8-4.8 4.4 1.3 6.4L12 17l-5.8 3.1 1.3-6.4L2.7 9.3l6.5-.8z"/></svg>';
+      var PRAISE = [
+        { word: "すごい！", sub: "GREAT" },
+        { word: "やったね！", sub: "WELL DONE" },
+        { word: "その調子！", sub: "KEEP IT UP" },
+        { word: "ばっちり！", sub: "PERFECT" }
+      ];
+
+      function showStamp(word, sub, big) {
+        var old = quizSection.querySelector(".stamp");
+        if (old) old.remove();
+        var stamp = document.createElement("div");
+        stamp.className = "stamp" + (big ? " big" : "");
+        stamp.setAttribute("aria-hidden", "true");
+        stamp.innerHTML = STAR_SVG + '<span class="stamp-word"></span><span class="stamp-sub"></span>';
+        stamp.querySelector(".stamp-word").textContent = word;
+        stamp.querySelector(".stamp-sub").textContent = sub;
+        quizSection.appendChild(stamp);
+        window.setTimeout(function () { if (stamp.parentNode) stamp.remove(); }, big ? 2600 : 1950);
+      }
+
+      function burstConfetti() {
+        if (reduceMotion) return;
+        var layer = document.createElement("div");
+        layer.className = "confetti-layer";
+        layer.setAttribute("aria-hidden", "true");
+        var colors = ["#17452f", "#b98a1d", "#b4551f", "#2e6b4a", "#d9ab3c"];
+        for (var i = 0; i < 26; i++) {
+          var piece = document.createElement("span");
+          piece.className = "confetti-piece" + (i % 3 === 0 ? " round" : "");
+          piece.style.left = (4 + Math.random() * 92) + "%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty("--drift", (Math.random() * 120 - 60) + "px");
+          piece.style.animationDelay = (Math.random() * 0.35) + "s";
+          piece.style.animationDuration = (2 + Math.random() * 0.9) + "s";
+          layer.appendChild(piece);
+        }
+        quizSection.appendChild(layer);
+        window.setTimeout(function () { if (layer.parentNode) layer.remove(); }, 3400);
+      }
+
+      function celebrateCorrect() {
+        playJingle(quizStreak - 1);
+        if (quizStreak >= 3) {
+          showStamp(quizStreak + "連続正解！", "ON A ROLL", false);
+        } else {
+          var p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          showStamp(p.word, p.sub, false);
+        }
+      }
+
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      function allPhrases() {
+        var out = [];
+        SCENES.forEach(function (s) {
+          s.phrases.forEach(function (p) { out.push({ en: p.en, ja: p.ja, when: p.when, sceneJp: s.jp }); });
+        });
+        return out;
+      }
+
+      function buildQuestions() {
+        var pool, count;
+        if (quizScope === "scene") {
+          var s = SCENES[currentScene];
+          pool = s.phrases.map(function (p) { return { en: p.en, ja: p.ja, when: p.when, sceneJp: s.jp }; });
+          count = pool.length;
+        } else {
+          pool = allPhrases();
+          count = 5;
+        }
+        var picked = shuffle(pool).slice(0, count);
+        return picked.map(function (p, i) {
+          /* Alternate direction: even = JA prompt -> EN choices, odd = EN prompt -> JA choices */
+          var type = (i % 2 === 0) ? "ja2en" : "en2ja";
+          var distractors;
+          if (quizScope === "scene") {
+            distractors = pool.filter(function (x) { return x.en !== p.en; });
+          } else {
+            distractors = shuffle(pool.filter(function (x) { return x.en !== p.en; })).slice(0, 2);
+          }
+          var choices = shuffle([p].concat(distractors));
+          return { phrase: p, type: type, choices: choices };
+        });
+      }
+
+      function resetQuizToIntro() {
+        quizQuestions = []; quizIndex = 0; quizScore = 0; quizAnswered = false; quizHistory = []; quizStreak = 0;
+        renderQuizIntro();
+      }
+
+      function renderQuizIntro() {
+        var scene = SCENES[currentScene];
+        quizBody.innerHTML = "";
+        var wrap = document.createElement("div");
+        wrap.className = "quiz-intro fade-in";
+
+        var desc = document.createElement("p");
+        desc.innerHTML = "覚えたフレーズを <strong>3択クイズ</strong> でチェックしましょう。日本語に合う英語を選ぶ問題と、英語の意味を選ぶ問題が出ます。<strong>正解すると、スタンプと効果音でお祝いします。</strong>答えたあとは、そのまま読み上げで発音も確認できます。";
+        wrap.appendChild(desc);
+
+        var scopes = document.createElement("div");
+        scopes.className = "quiz-scopes";
+        scopes.setAttribute("role", "group");
+        scopes.setAttribute("aria-label", "クイズの出題範囲");
+
+        var bScene = document.createElement("button");
+        bScene.type = "button"; bScene.className = "scope-btn";
+        bScene.setAttribute("aria-pressed", quizScope === "scene" ? "true" : "false");
+        bScene.innerHTML = "今の場面 <small>「" + scene.jp + "」全3問</small>";
+        bScene.addEventListener("click", function () { quizScope = "scene"; renderQuizIntro(); });
+
+        var bAll = document.createElement("button");
+        bAll.type = "button"; bAll.className = "scope-btn";
+        bAll.setAttribute("aria-pressed", quizScope === "all" ? "true" : "false");
+        bAll.innerHTML = "全場面 <small>ランダム5問</small>";
+        bAll.addEventListener("click", function () { quizScope = "all"; renderQuizIntro(); });
+
+        scopes.appendChild(bScene); scopes.appendChild(bAll);
+        wrap.appendChild(scopes);
+
+        var start = document.createElement("button");
+        start.type = "button"; start.className = "quiz-start";
+        start.textContent = "クイズをはじめる";
+        start.addEventListener("click", startQuiz);
+        wrap.appendChild(start);
+
+        quizBody.appendChild(wrap);
+      }
+
+      function startQuiz() {
+        stopSpeaking();
+        quizQuestions = buildQuestions();
+        quizIndex = 0; quizScore = 0; quizHistory = []; quizStreak = 0;
+        renderQuizQuestion();
+      }
+
+      function renderQuizQuestion() {
+        quizAnswered = false;
+        var q = quizQuestions[quizIndex];
+        var total = quizQuestions.length;
+        quizBody.innerHTML = "";
+
+        var box = document.createElement("div");
+        box.className = "fade-in";
+
+        var meta = document.createElement("div");
+        meta.className = "quiz-meta";
+        meta.innerHTML = "<span>問題 " + (quizIndex + 1) + " / " + total + "</span>" +
+          '<span class="score-chip">これまで ' + quizScore + " 問正解</span>";
+        box.appendChild(meta);
+
+        var prog = document.createElement("div");
+        prog.className = "quiz-progress";
+        prog.setAttribute("role", "progressbar");
+        prog.setAttribute("aria-valuemin", "0"); prog.setAttribute("aria-valuemax", String(total));
+        prog.setAttribute("aria-valuenow", String(quizIndex));
+        prog.setAttribute("aria-label", "クイズの進み具合");
+        var bar = document.createElement("i");
+        bar.style.width = (quizIndex / total * 100) + "%";
+        prog.appendChild(bar);
+        box.appendChild(prog);
+
+        var tag = document.createElement("span");
+        tag.className = "quiz-scene-tag";
+        tag.textContent = "場面：" + q.phrase.sceneJp;
+        box.appendChild(tag);
+
+        var label = document.createElement("p");
+        label.className = "quiz-q-label";
+        label.textContent = q.type === "ja2en" ? "この日本語に合う英語フレーズはどれ？" : "この英語フレーズの意味はどれ？";
+        box.appendChild(label);
+
+        var prow = document.createElement("div");
+        prow.className = "quiz-prompt-row";
+        var prompt = document.createElement("p");
+        prompt.className = "quiz-prompt" + (q.type === "en2ja" ? " is-en" : "");
+        if (q.type === "en2ja") prompt.lang = "en";
+        prompt.textContent = q.type === "ja2en" ? q.phrase.ja : q.phrase.en;
+        prow.appendChild(prompt);
+        if (q.type === "en2ja") {
+          var listen = document.createElement("button");
+          listen.type = "button"; listen.className = "quiz-listen";
+          listen.setAttribute("aria-label", "問題の英語を読み上げる：" + q.phrase.en);
+          listen.innerHTML = SPEAKER_SVG;
+          listen.addEventListener("click", function () { speak(q.phrase.en, listen); });
+          prow.appendChild(listen);
+        }
+        box.appendChild(prow);
+
+        var list = document.createElement("ol");
+        list.className = "quiz-options";
+        var letters = ["A", "B", "C"];
+        q.choices.forEach(function (choice, ci) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn" + (q.type === "ja2en" ? " is-en" : "");
+          if (q.type === "ja2en") btn.lang = "en";
+          var mark = document.createElement("span");
+          mark.className = "mark"; mark.textContent = letters[ci];
+          var txt = document.createElement("span");
+          txt.textContent = q.type === "ja2en" ? choice.en : choice.ja;
+          btn.appendChild(mark); btn.appendChild(txt);
+          btn.addEventListener("click", function () { answerQuiz(btn, choice, list); });
+          li.appendChild(btn);
+          list.appendChild(li);
+        });
+        box.appendChild(list);
+
+        var feedback = document.createElement("div");
+        feedback.className = "quiz-feedback";
+        feedback.id = "quizFeedback";
+        feedback.setAttribute("aria-live", "polite");
+        box.appendChild(feedback);
+
+        var actions = document.createElement("div");
+        actions.className = "quiz-actions";
+        actions.id = "quizActions";
+        box.appendChild(actions);
+
+        var quitRow = document.createElement("div");
+        quitRow.style.marginTop = "10px";
+        var quit = document.createElement("button");
+        quit.type = "button"; quit.className = "quiz-quit"; quit.textContent = "クイズをやめる";
+        quit.addEventListener("click", function () { stopSpeaking(); resetQuizToIntro(); });
+        quitRow.appendChild(quit);
+        box.appendChild(quitRow);
+
+        quizBody.appendChild(box);
+      }
+
+      function answerQuiz(btn, choice, list) {
+        if (quizAnswered) return;
+        quizAnswered = true;
+        var q = quizQuestions[quizIndex];
+        var correct = choice.en === q.phrase.en;
+        if (correct) { quizScore++; quizStreak++; celebrateCorrect(); }
+        else { quizStreak = 0; }
+        quizHistory.push({ phrase: q.phrase, correct: correct });
+
+        var buttons = list.querySelectorAll(".option-btn");
+        buttons.forEach(function (b, i) {
+          b.disabled = true;
+          var c = q.choices[i];
+          if (c.en === q.phrase.en) {
+            b.classList.add("is-correct");
+            b.querySelector(".mark").textContent = "✓";
+          } else if (b === btn) {
+            b.classList.add("is-wrong");
+            b.querySelector(".mark").textContent = "×";
+          } else {
+            b.classList.add("is-dim");
+          }
+        });
+
+        var prog = quizBody.querySelector(".quiz-progress");
+        if (prog) {
+          prog.setAttribute("aria-valuenow", String(quizIndex + 1));
+          prog.querySelector("i").style.width = ((quizIndex + 1) / quizQuestions.length * 100) + "%";
+        }
+        var chip = quizBody.querySelector(".score-chip");
+        if (chip) chip.textContent = "これまで " + quizScore + " 問正解";
+
+        var feedback = document.getElementById("quizFeedback");
+        feedback.className = "quiz-feedback show " + (correct ? "ok" : "ng");
+        var icon = document.createElement("span");
+        icon.className = "fb-icon"; icon.textContent = correct ? "✓" : "×";
+        var fbody = document.createElement("div");
+        var line1 = document.createElement("p");
+        line1.innerHTML = correct ? "<strong>正解！</strong>" : "<strong>残念、正解はこちらです</strong>";
+        var line2 = document.createElement("p");
+        line2.innerHTML = '<span class="fb-en" lang="en"></span><br><span class="fb-ja"></span>';
+        line2.querySelector(".fb-en").textContent = q.phrase.en;
+        line2.querySelector(".fb-ja").textContent = q.phrase.ja + "（使うとき：" + q.phrase.when + "）";
+        fbody.appendChild(line1); fbody.appendChild(line2);
+
+        var fListen = document.createElement("button");
+        fListen.type = "button"; fListen.className = "quiz-listen";
+        fListen.style.width = "44px"; fListen.style.height = "44px"; fListen.style.marginLeft = "auto";
+        fListen.setAttribute("aria-label", "正解の英語を読み上げる：" + q.phrase.en);
+        fListen.innerHTML = SPEAKER_SVG;
+        fListen.addEventListener("click", function () { speak(q.phrase.en, fListen); });
+
+        feedback.appendChild(icon); feedback.appendChild(fbody); feedback.appendChild(fListen);
+
+        var actions = document.getElementById("quizActions");
+        var next = document.createElement("button");
+        next.type = "button"; next.className = "quiz-next";
+        next.textContent = (quizIndex + 1 < quizQuestions.length) ? "次の問題へ" : "結果を見る";
+        next.addEventListener("click", function () {
+          stopSpeaking();
+          if (quizIndex + 1 < quizQuestions.length) { quizIndex++; renderQuizQuestion(); }
+          else { renderQuizResult(); }
+        });
+        actions.appendChild(next);
+        next.focus();
+      }
+
+      function renderQuizResult() {
+        var total = quizQuestions.length;
+        quizBody.innerHTML = "";
+        var box = document.createElement("div");
+        box.className = "quiz-result fade-in";
+
+        var label = document.createElement("p");
+        label.className = "quiz-q-label"; label.style.textAlign = "center";
+        label.textContent = "クイズ結果";
+        box.appendChild(label);
+
+        var big = document.createElement("p");
+        big.className = "big-score";
+        big.innerHTML = quizScore + " <small>/ " + total + " 問正解</small>";
+        box.appendChild(big);
+
+        var msg = document.createElement("p");
+        msg.className = "result-msg";
+        var sub = document.createElement("p");
+        sub.className = "result-sub";
+        if (quizScore === total) {
+          msg.textContent = "全問正解！すばらしいです";
+          sub.textContent = "この調子なら、お客様の前でもとっさに言えそうです。";
+        } else if (quizScore >= Math.ceil(total * 0.6)) {
+          msg.textContent = "よくできました！";
+          sub.textContent = "間違えたフレーズは下で見直して、読み上げでもう一度聞いてみましょう。";
+        } else {
+          msg.textContent = "おつかれさまでした";
+          sub.textContent = "フレーズ帳に戻って見直してから、もう一度挑戦してみましょう。";
+        }
+        box.appendChild(msg); box.appendChild(sub);
+
+        if (quizScore === total) {
+          playFanfare();
+          showStamp("全問正解！", "FULL MARKS", true);
+          burstConfetti();
+        } else if (total > 0 && quizScore === total - 1) {
+          playJingle(2);
+          showStamp("あと少し！", "SO CLOSE", false);
+        }
+
+        var review = document.createElement("ul");
+        review.className = "quiz-review";
+        quizHistory.forEach(function (h) {
+          var li = document.createElement("li");
+          var m = document.createElement("span");
+          m.className = "r-mark " + (h.correct ? "ok" : "ng");
+          m.textContent = h.correct ? "✓" : "×";
+          var txt = document.createElement("div");
+          var ren = document.createElement("p"); ren.className = "r-en"; ren.lang = "en"; ren.textContent = h.phrase.en;
+          var rja = document.createElement("p"); rja.className = "r-ja"; rja.textContent = h.phrase.ja + " ・ " + h.phrase.sceneJp;
+          txt.appendChild(ren); txt.appendChild(rja);
+          var rb = document.createElement("button");
+          rb.type = "button"; rb.className = "quiz-listen";
+          rb.style.width = "40px"; rb.style.height = "40px"; rb.style.marginLeft = "auto";
+          rb.setAttribute("aria-label", "読み上げる：" + h.phrase.en);
+          rb.innerHTML = SPEAKER_SVG;
+          (function (enText, b) { b.addEventListener("click", function () { speak(enText, b); }); })(h.phrase.en, rb);
+          li.appendChild(m); li.appendChild(txt); li.appendChild(rb);
+          review.appendChild(li);
+        });
+        box.appendChild(review);
+
+        var again = document.createElement("button");
+        again.type = "button"; again.className = "quiz-again";
+        again.textContent = "もう一度クイズをする";
+        again.addEventListener("click", startQuiz);
+        box.appendChild(again);
+
+        var backWrap = document.createElement("div");
+        var back = document.createElement("button");
+        back.type = "button"; back.className = "quiz-quit"; back.textContent = "出題範囲を選び直す";
+        back.addEventListener("click", function () { stopSpeaking(); resetQuizToIntro(); });
+        backWrap.appendChild(back);
+        box.appendChild(backWrap);
+
+        quizBody.appendChild(box);
+      }
+
+      renderScenes();
+      renderPhrases();
+      renderQuizIntro();
+    </script>
+  </body>
+</html>
