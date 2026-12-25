@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>app2｜季節・TPO・系統で選ぶ服装提案</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#f2f3f1; --surface:#ffffff; --surface2:#e9ebe7; --ink:#191c1e; --muted:#5d6663;
+  --line:#d8dcd6; --accent:#c8432b; --accent-ink:#ffffff; --accent2:#20504f; --gold:#b07d2b;
+  --ok:#1e6b4f; --ng:#b3372a; --shadow:0 10px 30px rgba(25,28,30,.10);
+  --radius:18px;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141716;--surface:#1e2220;--surface2:#272c2a;--ink:#f0f2ef;--muted:#a9b2ad;--line:#363d3a;--accent:#e0684e;--accent2:#7fc4bd;--gold:#d9a856;--ok:#6fcea6;--ng:#ff9a8a;--shadow:0 10px 30px rgba(0,0,0,.35)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 64px}
+/* hero */
+.hero{padding:34px 0 8px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:center}
+.hero h1{font-family:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-size:clamp(2rem,6vw,3.6rem);line-height:1.18;margin:0 0 12px;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin:0;color:var(--muted);font-size:1.02rem;max-width:34em}
+.hero-art{background:var(--ink);border-radius:22px;padding:20px;color:#f2f3f1;box-shadow:var(--shadow)}
+@media(prefers-color-scheme:dark){.hero-art{background:#0d100f;border:1px solid var(--line)}}
+.hero-art svg{display:block;width:100%;height:auto}
+.hero-art figcaption{font-size:.82rem;opacity:.85;margin-top:8px;text-align:center;letter-spacing:.14em}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:14px 22px;border-radius:999px;border:2px solid var(--ink);background:var(--surface);font-weight:700;font-size:1rem;text-decoration:none;color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:active{transform:translateY(1px)}
+/* tabs */
+.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tab{min-height:60px;border:2px solid var(--line);background:var(--surface);border-radius:14px;font-weight:900;font-size:.98rem;padding:8px 4px;line-height:1.3}
+.tab small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected="true"] small{color:inherit;opacity:.75}
+section.panel{display:none;padding-top:14px;scroll-margin-top:170px}
+#results{scroll-margin-top:170px}
+section.panel.active{display:block}
+h2{font-family:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-size:clamp(1.5rem,4vw,2.1rem);margin:10px 0 6px;line-height:1.3}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+/* big choice buttons */
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.choices.small{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.choice{min-height:64px;border:2px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 10px;font-weight:700;font-size:1.02rem;line-height:1.35;text-align:center}
+.choice small{display:block;font-weight:500;color:var(--muted);font-size:.78rem;margin-top:2px}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));box-shadow:inset 0 0 0 1px var(--accent)}
+.choice .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-2px;border:1px solid rgba(0,0,0,.2)}
+.step{margin:26px 0 0}
+.step h3{font-size:1.08rem;margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.step h3 .num{flex:0 0 auto;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:.95rem}
+/* detail */
+.detail{margin-top:18px}
+.detail h3{font-family:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-size:1.45rem;margin:0 0 4px}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 14px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.swatch{text-align:center;font-size:.78rem;color:var(--muted);width:72px}
+.swatch i{display:block;height:46px;border-radius:10px;border:1px solid rgba(0,0,0,.15);margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:0;list-style:none}
+.chips li{background:var(--surface2);border-radius:999px;padding:8px 14px;font-weight:700;font-size:.92rem}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cols h4{margin:0 0 8px;font-size:1rem}
+.ok h4{color:var(--ok)} .ng h4{color:var(--ng)}
+.cols ul,.plain{margin:0;padding-left:1.2em}
+.cols li,.plain li{margin:5px 0}
+.callout{border-left:5px solid var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--surface));border-radius:0 12px 12px 0;padding:14px 16px;margin-top:16px}
+.callout strong{display:block;margin-bottom:2px}
+.meter{display:flex;gap:5px;align-items:center;margin:8px 0 4px}
+.meter i{width:34px;height:10px;border-radius:99px;background:var(--surface2)}
+.meter i.on{background:var(--accent2)}
+.meter span{font-size:.85rem;color:var(--muted);margin-left:6px}
+/* results */
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.coord{display:flex;flex-direction:column}
+.coord .tag{align-self:flex-start;background:var(--accent2);color:#fff;border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700}
+@media(prefers-color-scheme:dark){.coord .tag{color:#0d1514}}
+.coord h3{font-family:"Hiragino Mincho ProN","Yu Mincho","MS PMincho",serif;font-size:1.3rem;margin:10px 0 8px;line-height:1.4}
+.items{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.items li{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.items b{color:var(--muted);font-size:.82rem;padding-top:2px}
+.coord .point{color:var(--muted);font-size:.93rem;margin:12px 0}
+.coord .warn{font-size:.9rem;background:color-mix(in srgb,var(--ng) 8%,var(--surface));border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.coord .spacer{flex:1}
+.save-btn{width:100%;min-height:56px;border-radius:12px;border:2px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:900;font-size:1rem}
+.save-btn.saved{background:var(--accent);color:#fff}
+.big-cta{width:100%;min-height:72px;font-size:1.2rem;font-weight:900;border:none;border-radius:16px;background:var(--accent);color:#fff;margin-top:28px;box-shadow:var(--shadow)}
+.sub-cta{width:100%;min-height:60px;font-size:1.05rem;font-weight:900;border:2px solid var(--ink);border-radius:16px;background:var(--surface);margin-top:12px}
+/* records */
+.record{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:16px;margin-bottom:12px}
+.record h4{margin:0 0 4px;font-size:1.02rem}
+.record p{margin:2px 0;color:var(--muted);font-size:.9rem}
+.record .row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.del{min-height:44px;min-width:64px;border:1.5px solid var(--line);background:var(--surface);border-radius:10px;font-weight:700;color:var(--ng);flex:0 0 auto}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;border:1.5px dashed var(--line);border-radius:14px}
+footer{margin-top:44px;border-top:1px solid var(--line);padding-top:22px;color:var(--muted);font-size:.9rem}
+footer .btn{margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:92vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:720px){
+  .hero{grid-template-columns:1fr;padding-top:22px}
+  .hero-art{order:2}
+  .tabs{grid-template-columns:repeat(2,1fr)}
+  .cols{grid-template-columns:1fr}
+  .choices{grid-template-columns:repeat(2,1fr)}
+  .choice{min-height:68px}
+  .card{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <h1>今日は、<em>どう着る？</em></h1>
+      <p>季節・TPO・好きな系統を選ぶだけで、どなたにも合う服装を提案します。写真判定・天気・通知は使わず、すべて自分のボタン選択で決められます。</p>
+      <div class="hero-actions">
+        <button class="btn primary" type="button" data-goto="propose">コーデを提案してもらう</button>
+        <button class="btn" type="button" id="downloadTop">app2.html をダウンロード</button>
+      </div>
+    </div>
+    <figure class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 320 190" role="img" aria-label="">
+        <g fill="none" stroke="#f2f3f1" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M70 30 L40 52 L58 74 L70 64 L70 150 L110 150 L110 64 L122 74 L140 52 L110 30 Q90 46 70 30Z" fill="#c8432b" stroke="none"/>
+          <path d="M165 34 Q190 22 215 34 L228 150 L152 150Z" fill="#20504f" stroke="none"/>
+          <path d="M165 34 L190 78 L215 34" />
+          <path d="M248 44 L282 44 L288 150 L262 150 L262 84 L256 150 L238 150Z" fill="#e8e3d5" stroke="none"/>
+          <path d="M40 168 H292" stroke="#b07d2b"/>
+        </g>
+        <circle cx="90" cy="105" r="7" fill="#f2f3f1"/><circle cx="190" cy="105" r="7" fill="#f2f3f1"/>
+      </svg>
+      <figcaption>SEASON × TPO × STYLE</figcaption>
+    </figure>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="機能">
+    <button class="tab" role="tab" aria-selected="false" data-tab="trend">① 季節トレンド<small>色・素材・アイテム</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="tpo">② TPO・マナー<small>場面ごとの決まり</small></button>
+    <button class="tab" role="tab" aria-selected="true" data-tab="propose">③ コーデ提案<small>系統に合わせて提案</small></button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="records">保存した記録<small>お気に入り・履歴</small></button>
+  </nav>
+
+  <!-- ① 季節トレンド -->
+  <section class="panel" id="panel-trend" aria-label="季節のトレンド">
+    <h2>季節のトレンドを知る</h2>
+    <p class="lead">季節を選ぶと、その季節に取り入れやすい色・素材・アイテムと、失敗しない取り入れ方を表示します。</p>
+    <div class="choices" id="trendSeasons" role="group" aria-label="季節を選ぶ"></div>
+    <div class="card detail" id="trendDetail" aria-live="polite"></div>
+  </section>
+
+  <!-- ② TPO -->
+  <section class="panel" id="panel-tpo" aria-label="TPOと服装マナー">
+    <h2>TPOと服装マナーを知る</h2>
+    <p class="lead">行く場面を選ぶと、ドレスコードの目安・着てよいもの・避けたいもの・マナーを表示します。</p>
+    <div class="choices" id="tpoList" role="group" aria-label="場面を選ぶ"></div>
+    <div class="card detail" id="tpoDetail" aria-live="polite"></div>
+  </section>
+
+  <!-- ③ 提案 -->
+  <section class="panel active" id="panel-propose" aria-label="コーデ提案">
+    <h2>好きな系統でコーデ提案</h2>
+    <p class="lead">4つのステップを選んでボタンを押すだけ。条件に合うコーデを3案提案します。</p>
+
+    <div class="step"><h3><span class="num">1</span>季節は？</h3>
+      <div class="choices" id="selSeason" role="group" aria-label="季節"></div></div>
+
+    <div class="step"><h3><span class="num">2</span>どこへ行く？（TPO）</h3>
+      <div class="choices" id="selTpo" role="group" aria-label="TPO"></div></div>
+
+    <div class="step"><h3><span class="num">3</span>好きな系統は？</h3>
+      <div class="choices" id="selStyle" role="group" aria-label="系統"></div></div>
+
+    <div class="step"><h3><span class="num">4</span>方向性と体感は？</h3>
+      <div class="choices small" id="selDir" role="group" aria-label="方向性" style="margin-bottom:10px"></div>
+      <div class="choices small" id="selFeel" role="group" aria-label="体感"></div></div>
+
+    <button class="big-cta" type="button" id="proposeBtn">この条件で3案提案する</button>
+    <div id="results" aria-live="polite"></div>
+    <button class="sub-cta" type="button" id="moreBtn" hidden>別の組み合わせを見る</button>
+  </section>
+
+  <!-- 記録 -->
+  <section class="panel" id="panel-records" aria-label="保存した記録">
+    <h2>保存した記録</h2>
+    <p class="lead">お気に入りと提案の履歴は、このブラウザ（localStorage）に保存されます。</p>
+    <h3 style="margin:18px 0 10px">お気に入りのコーデ</h3>
+    <div id="favList"></div>
+    <h3 style="margin:26px 0 10px">提案の履歴（新しい順・最大20件）</h3>
+    <div id="histList"></div>
+    <button class="sub-cta" type="button" id="clearBtn">記録をすべて消す</button>
+  </section>
+
+  <footer>
+    <button class="btn" type="button" id="downloadBottom">このアプリを app2.html としてダウンロード</button>
+    <p>ダウンロードしたファイルは、ブラウザで開くだけでそのまま使えます（1ファイル完結）。記録は開いたブラウザごとに保存されます。</p>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ データ（ルールベース・AI不使用） ============ */
+var SEASONS = {
+  spring:{label:"春",sub:"3〜5月",color:"#e58aa5",title:"軽やかさと、やわらかい色",
+    desc:"冬の重い色から切り替える季節。明るい色を1点入れるだけで一気に春らしくなります。朝晩の冷え込みに備え、脱ぎ着できる羽織りを必ず用意しましょう。",
+    colors:[["さくらピンク","#f2c4ce"],["ミント","#bfe3d0"],["ライトブルー","#bcd6ea"],["バターイエロー","#f2e2a4"],["ラベンダー","#d5c6e8"],["オフホワイト","#f4f1e8"]],
+    materials:["薄手コットン","リネン混","シアー素材","デニム","スウェット"],
+    items:["トレンチコート","薄手カーディガン","白スニーカー","ストライプシャツ","プリーツスカート","ライトデニム"],
+    point:"全身を淡い色にするとぼやけるので、靴かバッグなど1点だけ濃い色で締めるのがコツです。",
+    avoid:"真冬用の厚手コートやファー小物は季節外れに見えます。素材を軽くしましょう。"},
+  summer:{label:"夏",sub:"6〜8月",color:"#2e8fa3",title:"涼しさと、強い色の差し色",
+    desc:"汗と日差し対策が最優先。通気性のよい素材を選び、白や淡い色をベースに、ビビッドな差し色で元気に見せましょう。冷房対策の薄い羽織りも忘れずに。",
+    colors:[["ホワイト","#ffffff"],["マリンブルー","#2456a6"],["ターコイズ","#2fb3ac"],["コーラル","#ff7f66"],["サンドベージュ","#e3d3ae"],["ブラック","#222222"]],
+    materials:["リネン","シアサッカー","速乾ポリエステル","メッシュ","薄手デニム"],
+    items:["リネンシャツ","ワイドショーツ","サンダル","キャップ","ノースリーブ","かごバッグ"],
+    point:"露出を増やすより、素材の涼しさと色の明るさで夏らしく。汗じみが目立ちにくい色・柄も味方です。",
+    avoid:"TPOによってはショーツ・サンダル・タンクトップがNG。場面のマナーを確認しましょう。"},
+  autumn:{label:"秋",sub:"9〜11月",color:"#b45a2d",title:"深い色と、素材の重なり",
+    desc:"こっくりした色と、スエード・コーデュロイなど質感のある素材が映える季節。重ね着で奥行きを作り、色数を3色以内にまとめると上品に見えます。",
+    colors:[["バーガンディ","#7a2233"],["キャメル","#c19a63"],["オリーブ","#6b7245"],["チョコレート","#5b3a29"],["マスタード","#d9a62e"],["チャコール","#3a3f44"]],
+    materials:["コーデュロイ","スエード","ウール混","ツイード","レザー"],
+    items:["ジャケット","ニットベスト","ローファー","チェック柄","ブーツ","ストール"],
+    point:"夏服に秋色の羽織りを足すだけでも季節感が出ます。足元をブーツやローファーに替えるのも効果的。",
+    avoid:"真夏のサンダルや鮮やかすぎる蛍光色は浮いて見えます。色のトーンを落としましょう。"},
+  winter:{label:"冬",sub:"12〜2月",color:"#3d5a80",title:"防寒と、きれいなシルエット",
+    desc:"防寒が第一ですが、着膨れを避ける工夫で見た目も整います。首・手首・足首を温めると体感温度が上がり、コートの中はすっきり着られます。",
+    colors:[["ネイビー","#22304f"],["グレー","#8a9099"],["アイボリー","#efe9dc"],["ボルドー","#6e2434"],["フォレストグリーン","#2f5240"],["ブラック","#1c1c1e"]],
+    materials:["ウール","ダウン","フリース","カシミヤ混","起毛コットン"],
+    items:["ロングコート","タートルネック","マフラー","手袋","ブーツ","ニット帽"],
+    point:"コートの色はベーシックに、中に明るい色や柄を仕込むと、脱いだときも華やかです。",
+    avoid:"薄手すぎる靴下や素足は冷えの原因に。室内は暖かいことが多いので、脱ぎ着のしやすさも考えて。"}
+};
+
+var TPOS = {
+  daily:{label:"普段・お出かけ",sub:"友達と／買い物",form:1,code:"自由。清潔感があればOK",
+    ok:["好きな系統を思いきり楽しむ","動きやすい靴","季節感のある色や素材"],
+    ng:["汚れ・シワ・毛玉が目立つ服","サイズが合っていない服"],
+    manner:["待ち合わせ場所の雰囲気に合わせると浮きません","長時間歩く日は靴の快適さを優先"]},
+  date:{label:"デート",sub:"相手に好印象を",form:2,code:"きれいめ寄りのカジュアル",
+    ok:["清潔感のあるシャツ・ニット","程よくきれいな靴","香りは控えめに"],
+    ng:["ヨレたTシャツ・サンダル","強すぎる香水","動きにくすぎる服"],
+    manner:["行く場所（映画・食事・散歩）に合わせる","相手の服装の格と大きくずらさない"]},
+  school:{label:"学校・キャンパス",sub:"授業・サークル",form:1,code:"動きやすさと清潔感",
+    ok:["スニーカー","レイヤードで温度調節","リュックやトート"],
+    ng:["露出が多すぎる服","ヒールの高すぎる靴で長時間"],
+    manner:["実習・実験がある日は安全な服装を","発表の日は少しきれいめに寄せると印象◎"]},
+  work:{label:"仕事・オフィス",sub:"出社・客先",form:4,code:"職場の規定を最優先に",
+    ok:["ジャケットや襟付きシャツ","落ち着いた色","手入れされた革靴・パンプス"],
+    ng:["短すぎる丈・露出の多い服","スニーカー（職場により可）","派手すぎる柄・色"],
+    manner:["迷ったら少しきちんと寄せるのが安全","客先では相手の格に合わせる"]},
+  interview:{label:"就活・面接",sub:"第一印象が大切",form:5,code:"スーツが基本（指定があれば従う）",
+    ok:["黒・紺・グレーのスーツ","白シャツ・ブラウス","黒の革靴・パンプス","A4が入るバッグ"],
+    ng:["私服指定がないのに私服","派手なネクタイ・アクセサリー","汚れた靴"],
+    manner:["シャツのシワ・靴の汚れを前日に確認","会場の場所によりコートは入口で脱ぐ"]},
+  wedding:{label:"結婚式・パーティー",sub:"お祝いの席",form:5,code:"フォーマル／セミフォーマル",
+    ok:["スーツ＋白シャツ＋明るいネクタイ","ドレス・ワンピース＋羽織り","フォーマルな靴"],
+    ng:["白いドレス（花嫁の色）","全身黒で喪服に見える装い","普段着・スニーカー・ファー（殺生を連想）"],
+    manner:["主役は新郎新婦。目立ちすぎない華やかさを","招待状のドレスコード指定を確認"]},
+  funeral:{label:"葬儀・法事",sub:"弔いの席",form:5,code:"喪服が基本",
+    ok:["黒のスーツ・ワンピース","白シャツ・黒ネクタイ","黒の革靴・パンプス","真珠のアクセサリー（1連）"],
+    ng:["派手な色・柄・光るアクセサリー","肌の露出","毛皮・革製品（殺生を連想）"],
+    manner:["化粧・髪は控えめに","バッグは黒で金具の目立たないもの"]},
+  restaurant:{label:"高級レストラン・観劇",sub:"大人のお出かけ",form:4,code:"スマートカジュアル以上",
+    ok:["ジャケット・きれいめワンピース","革靴・パンプス","上質な素材感"],
+    ng:["短パン・サンダル・タンクトップ","スポーツウェア"],
+    manner:["お店のドレスコードを事前に確認","帽子は室内で脱ぐのが基本"]}
+};
+
+var STYLES = {
+  casual:{label:"カジュアル",sub:"普段使いの王道",desc:"Tシャツやデニムなど、リラックスした日常着。",
+    palette:["#3a6ea5","#f4f1e8","#8a9099"],
+    tops:["無地Tシャツ","ボーダーカットソー","スウェット","チェックシャツ","パーカー"],
+    bottoms:["ストレートデニム","チノパンツ","カーゴパンツ","デニムスカート"],
+    shoes:["白スニーカー","キャンバススニーカー","スリッポン"],
+    acc:["キャップ","トートバッグ","腕時計"]},
+  kireime:{label:"きれいめ",sub:"上品で好印象",desc:"シャツやスラックスなど、清潔感のある大人っぽい装い。",
+    palette:["#22304f","#f4f1e8","#c19a63"],
+    tops:["白シャツ","ニットポロ","ブラウス","カーディガン","タートルネックニット"],
+    bottoms:["スラックス","テーパードパンツ","ロングスカート","センタープレスパンツ"],
+    shoes:["ローファー","パンプス","革のスニーカー"],
+    acc:["レザーバッグ","細ベルト","シンプルなピアス／イヤリング"]},
+  mode:{label:"モード",sub:"黒とシルエット",desc:"モノトーンと個性的なシルエットで魅せる、都会的な装い。",
+    palette:["#1c1c1e","#f4f4f4","#8a9099"],
+    tops:["黒のシャツ","オーバーサイズジャケット","ハイネックカットソー","ロングシャツ"],
+    bottoms:["ワイドパンツ","黒スキニー","ロングスカート（黒）","袴パンツ"],
+    shoes:["厚底ブーツ","黒の革靴","プラットフォームシューズ"],
+    acc:["シルバーアクセサリー","黒のショルダーバッグ","サングラス"]},
+  street:{label:"ストリート",sub:"自由でスポーティ",desc:"オーバーサイズやスニーカー中心の、自由度の高い装い。",
+    palette:["#222222","#ff7f66","#f2e2a4"],
+    tops:["ビッグシルエットTシャツ","フーディー","グラフィックTシャツ","ナイロンジャケット"],
+    bottoms:["ワイドデニム","カーゴパンツ","スウェットパンツ","ショーツ"],
+    shoes:["ボリュームスニーカー","ハイカットスニーカー"],
+    acc:["キャップ","ボディバッグ","チェーンアクセサリー"]},
+  natural:{label:"ナチュラル",sub:"やわらかく素朴に",desc:"リネンやコットンなど自然素材と、ゆったりしたシルエット。",
+    palette:["#e3d3ae","#6b7245","#f4f1e8"],
+    tops:["リネンシャツ","コットンワンピース","ざっくりニット","ガーゼブラウス"],
+    bottoms:["ワイドリネンパンツ","ロングスカート","ゆったりデニム"],
+    shoes:["レザーサンダル","バレエシューズ","キャンバスシューズ"],
+    acc:["かごバッグ","ストローハット","木製アクセサリー"]},
+  feminine:{label:"フェミニン",sub:"やわらかく華やか",desc:"フリルやパステルなど、やさしく華やかな装い。",
+    palette:["#f2c4ce","#ffffff","#d5c6e8"],
+    tops:["フリルブラウス","パフスリーブトップス","花柄ワンピース","リボンニット"],
+    bottoms:["フレアスカート","プリーツスカート","淡色デニム"],
+    shoes:["パンプス","ストラップシューズ","バレエシューズ"],
+    acc:["小さめバッグ","パールアクセサリー","ヘアアクセサリー"]},
+  classic:{label:"クラシック",sub:"伝統的で品よく",desc:"トラッドな柄や仕立てで魅せる、時代に左右されない装い。",
+    palette:["#5b3a29","#22304f","#efe9dc"],
+    tops:["ブレザー","オックスフォードシャツ","ケーブルニット","ツイードジャケット"],
+    bottoms:["グレースラックス","チェックパンツ","プリーツスカート"],
+    shoes:["ローファー","ウイングチップシューズ","ビットローファー"],
+    acc:["レザーベルト","スカーフ","革のブリーフ／ハンドバッグ"]},
+  sporty:{label:"スポーティ",sub:"動きやすく爽やか",desc:"スポーツミックスで、アクティブで健康的な装い。",
+    palette:["#2456a6","#ffffff","#2fb3ac"],
+    tops:["ポロシャツ","速乾Tシャツ","トラックジャケット","ラガーシャツ"],
+    bottoms:["ジョガーパンツ","ショーツ","レギンス＋ショーツ"],
+    shoes:["ランニングシューズ","トレーニングシューズ"],
+    acc:["スポーツキャップ","リュック","スマートウォッチ"]}
+};
+
+var OUTER = {
+  spring:{warm:"羽織りなし（薄手カーディガンを携帯）",normal:"薄手カーディガン／シャツジャケット",cold:"トレンチコート／薄手ジャケット"},
+  summer:{warm:"羽織りなし（日差し対策の帽子）",normal:"シアーシャツ／UVカットパーカー",cold:"薄手カーディガン（冷房対策）"},
+  autumn:{warm:"シャツジャケット",normal:"ジャケット／カーディガン",cold:"薄手コート／ブルゾン"},
+  winter:{warm:"薄手ダウン／ウールジャケット",normal:"ロングコート＋マフラー",cold:"厚手コート＋マフラー＋手袋"}
+};
+var DIRS = {unisex:{label:"ユニセックス",sub:"どなたでも"},feminine:{label:"フェミニン寄り",sub:"スカート・ワンピース可"},masculine:{label:"マスキュリン寄り",sub:"パンツ中心"}};
+var FEELS = {warm:{label:"暑がり・暖かい日",sub:"涼しく"},normal:{label:"ふつう",sub:"季節標準"},cold:{label:"寒がり・寒い日",sub:"しっかり防寒"}};
+
+/* ============ 状態と保存 ============ */
+var LS = {prefs:"app2_prefs",fav:"app2_favorites",hist:"app2_history"};
+function load(key,fallback){try{var v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}}
+function save(key,val){try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}}
+var state = Object.assign({season:"spring",tpo:"daily",style:"kireime",dir:"unisex",feel:"normal",trendSeason:"spring",tpoView:"daily"},load(LS.prefs,{}));
+var variant = 0;
+function persist(){save(LS.prefs,state)}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2400)}
+
+/* ============ ボタン生成 ============ */
+function buildChoices(elId,data,current,onPick,withDot){
+  var el=$(elId);el.innerHTML="";
+  Object.keys(data).forEach(function(key){
+    var d=data[key],b=document.createElement("button");
+    b.type="button";b.className="choice";b.dataset.key=key;
+    b.setAttribute("aria-pressed",key===current?"true":"false");
+    b.innerHTML=(withDot&&d.color?'<span class="dot" style="background:'+d.color+'"></span>':"")+esc(d.label)+(d.sub?"<small>"+esc(d.sub)+"</small>":"");
+    b.addEventListener("click",function(){
+      Array.prototype.forEach.call(el.children,function(c){c.setAttribute("aria-pressed","false")});
+      b.setAttribute("aria-pressed","true");onPick(key);
+    });
+    el.appendChild(b);
+  });
+}
+
+/* ============ ① トレンド ============ */
+function renderTrend(){
+  var s=SEASONS[state.trendSeason];
+  var sw=s.colors.map(function(c){return '<div class="swatch"><i style="background:'+c[1]+'"></i>'+esc(c[0])+"</div>"}).join("");
+  var chips=function(a){return '<ul class="chips">'+a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"};
+  $("trendDetail").innerHTML=
+    "<h3>"+esc(s.label)+"のトレンド："+esc(s.title)+"</h3>"+
+    '<p class="meta">'+esc(s.sub)+"ごろの目安</p><p>"+esc(s.desc)+"</p>"+
+    "<h4>取り入れやすい色</h4><div class=\"swatches\">"+sw+"</div>"+
+    "<h4>おすすめ素材</h4>"+chips(s.materials)+
+    "<h4>取り入れたいアイテム</h4>"+chips(s.items)+
+    '<div class="callout"><strong>着こなしのポイント</strong>'+esc(s.point)+"</div>"+
+    '<div class="callout" style="border-color:var(--ng)"><strong>避けたいこと</strong>'+esc(s.avoid)+"</div>";
+}
+
+/* ============ ② TPO ============ */
+function renderTpo(){
+  var t=TPOS[state.tpoView];
+  var dots="";for(var i=1;i<=5;i++)dots+='<i class="'+(i<=t.form?"on":"")+'"></i>';
+  var list=function(a){return "<ul>"+a.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"};
+  $("tpoDetail").innerHTML=
+    "<h3>"+esc(t.label)+"</h3>"+
+    '<p class="meta">ドレスコード：'+esc(t.code)+"</p>"+
+    '<div class="meter" aria-label="きちんと度 '+t.form+'/5">'+dots+"<span>きちんと度 "+t.form+" / 5</span></div>"+
+    '<div class="cols" style="margin-top:14px"><div class="ok"><h4>着てよいもの</h4>'+list(t.ok)+'</div>'+
+    '<div class="ng"><h4>避けたいもの</h4>'+list(t.ng)+"</div></div>"+
+    '<div class="callout"><strong>マナーのポイント</strong><ul class="plain">'+
+    t.manner.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>";
+}
+
+/* ============ ③ 提案エンジン ============ */
+function pick(arr,seed){return arr[((seed%arr.length)+arr.length)%arr.length]}
+function formalOutfit(tpoKey,dir,season,styleKey,v){
+  var style=STYLES[styleKey];
+  if(tpoKey==="funeral"){
+    return dir==="feminine"
+      ? {top:"黒のワンピース（膝下丈）＋黒ジャケット",bottom:"黒ストッキング",shoes:"黒パンプス（飾りなし）",acc:"黒バッグ／真珠1連ネックレス"}
+      : {top:"黒スーツ＋白シャツ＋黒ネクタイ",bottom:"黒スラックス",shoes:"黒革靴（紐靴）",acc:"黒バッグ／白ハンカチ"};
+  }
+  if(tpoKey==="wedding"){
+    return dir==="feminine"
+      ? {top:pick(["カラードレス＋ボレロ","華やかなワンピース＋羽織り","セットアップドレス"],v),bottom:"膝下〜ロング丈",shoes:"パンプス（ヒールあり）",acc:"小さめバッグ／パールアクセサリー"}
+      : {top:"ダークスーツ＋白シャツ＋明るいネクタイ",bottom:"スーツスラックス",shoes:"黒または茶の革靴",acc:"ポケットチーフ／革バッグ"};
+  }
+  if(tpoKey==="interview"){
+    return dir==="feminine"
+      ? {top:"黒・紺スーツ＋白ブラウス",bottom:"スーツスカートまたはパンツ",shoes:"黒パンプス",acc:"A4バッグ／腕時計"}
+      : {top:"黒・紺スーツ＋白シャツ＋落ち着いたネクタイ",bottom:"スーツスラックス",shoes:"黒革靴",acc:"A4バッグ／腕時計"};
+  }
+  return null;
+}
+function makeCoord(v){
+  var season=SEASONS[state.season],tpo=TPOS[state.tpo],style=STYLES[state.style];
+  var formal=formalOutfit(state.tpo,state.dir,state.season,state.style,v);
+  var items;
+  if(formal){
+    items={top:formal.top,bottom:formal.bottom,outer:state.season==="winter"?"黒・濃色のロングコート":state.season==="summer"?"羽織りは会場の空調に合わせて":OUTER[state.season][state.feel],shoes:formal.shoes,acc:formal.acc};
+  }else{
+    var top=pick(style.tops,v),bottom=pick(style.bottoms,v+1),shoes=pick(style.shoes,v),acc=pick(style.acc,v+2);
+    if(state.tpo==="work"||state.tpo==="restaurant"){
+      if(state.style==="street"||state.style==="sporty"||state.style==="casual"){
+        top=pick(["ジャケット＋無地トップス","襟付きシャツ","きれいめニット"],v);
+        bottom=pick(["スラックス","きれいめパンツ","ロングスカート"],v+1);
+        shoes=pick(["ローファー","革靴／パンプス","革スニーカー"],v);
+      }
+    }
+    if(state.dir==="masculine"&&/スカート|ワンピース/.test(bottom))bottom=pick(["スラックス","ストレートパンツ","ワイドパンツ"],v);
+    if(state.dir==="masculine"&&/ワンピース|ブラウス/.test(top))top=pick(["シャツ","ニット","カットソー"],v);
+    items={top:top,bottom:bottom,outer:OUTER[state.season][state.feel],shoes:shoes,acc:acc};
+  }
+  var palette=[season.colors[v%season.colors.length],season.colors[(v+2)%season.colors.length],
+               [style.label+"の基調色",style.palette[v%style.palette.length]]];
+  var titles=["王道の組み合わせ","色で季節感を出す案","小物で格上げする案"];
+  return {
+    id:Date.now()+"-"+v+"-"+Math.random().toString(36).slice(2,7),
+    title:season.label+"の"+style.label+" × "+tpo.label,
+    tag:titles[v%3],items:items,palette:palette,
+    point:formal
+      ? "場面の決まりを守ることが最優先。"+style.label+"らしさは、素材感やシルエットの選び方でさりげなく取り入れましょう。"+season.point
+      : style.desc+" "+season.label+"は「"+season.title+"」を意識し、"+season.point,
+    warn:"注意："+tpo.ng[0]+"。"+tpo.manner[0]+"。",
+    cond:{season:state.season,tpo:state.tpo,style:state.style,dir:state.dir,feel:state.feel}
+  };
+}
+var lastCoords=[];
+function renderResults(){
+  var favs=load(LS.fav,[]);
+  $("results").innerHTML='<div class="results">'+lastCoords.map(function(c,i){
+    var saved=favs.some(function(f){return f.id===c.id});
+    var sw=c.palette.map(function(p){return '<div class="swatch"><i style="background:'+p[1]+'"></i>'+esc(p[0])+"</div>"}).join("");
+    var row=function(k,val){return "<li><b>"+k+"</b><span>"+esc(val)+"</span></li>"};
+    return '<article class="card coord"><span class="tag">'+esc(c.tag)+"</span><h3>"+esc(c.title)+"</h3>"+
+      '<ul class="items">'+row("トップス",c.items.top)+row("ボトムス",c.items.bottom)+row("羽織り",c.items.outer)+row("靴",c.items.shoes)+row("小物",c.items.acc)+"</ul>"+
+      '<div class="swatches">'+sw+"</div>"+
+      '<p class="point">'+esc(c.point)+'</p><p class="warn">'+esc(c.warn)+'</p><div class="spacer"></div>'+
+      '<button type="button" class="save-btn'+(saved?" saved":"")+'" data-save="'+i+'">'+(saved?"お気に入りに保存済み":"お気に入りに保存")+"</button></article>";
+  }).join("")+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-save]"),function(b){
+    b.addEventListener("click",function(){toggleFav(lastCoords[Number(b.dataset.save)]);renderResults();renderRecords();});
+  });
+  $("moreBtn").hidden=false;
+}
+function propose(){
+  lastCoords=[makeCoord(variant),makeCoord(variant+1),makeCoord(variant+2)];
+  renderResults();
+  var hist=load(LS.hist,[]);
+  hist.unshift({at:new Date().toLocaleString("ja-JP"),title:lastCoords[0].title,
+    detail:SEASONS[state.season].label+"／"+TPOS[state.tpo].label+"／"+STYLES[state.style].label+"／"+DIRS[state.dir].label+"／"+FEELS[state.feel].label});
+  save(LS.hist,hist.slice(0,20));renderRecords();
+}
+function toggleFav(coord){
+  var favs=load(LS.fav,[]),idx=-1;
+  favs.forEach(function(f,i){if(f.id===coord.id)idx=i});
+  if(idx>=0){favs.splice(idx,1);toast("お気に入りから外しました")}
+  else{favs.unshift(coord);toast("お気に入りに保存しました")}
+  save(LS.fav,favs);
+}
+
+/* ============ 記録 ============ */
+function renderRecords(){
+  var favs=load(LS.fav,[]),hist=load(LS.hist,[]);
+  $("favList").innerHTML=favs.length?favs.map(function(f,i){
+    return '<div class="record"><div class="row"><div><h4>'+esc(f.title)+"（"+esc(f.tag)+"）</h4>"+
+      "<p>"+esc(f.items.top)+"／"+esc(f.items.bottom)+"／"+esc(f.items.shoes)+"</p>"+
+      "<p>羽織り："+esc(f.items.outer)+"　小物："+esc(f.items.acc)+"</p></div>"+
+      '<button type="button" class="del" data-delfav="'+i+'">削除</button></div></div>';
+  }).join(""):'<p class="empty">まだお気に入りはありません。コーデ提案の「お気に入りに保存」を押すとここに残ります。</p>';
+  $("histList").innerHTML=hist.length?hist.map(function(h){
+    return '<div class="record"><h4>'+esc(h.title)+"</h4><p>"+esc(h.detail)+"</p><p>"+esc(h.at)+"</p></div>";
+  }).join(""):'<p class="empty">まだ履歴はありません。</p>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-delfav]"),function(b){
+    b.addEventListener("click",function(){var f=load(LS.fav,[]);f.splice(Number(b.dataset.delfav),1);save(LS.fav,f);renderRecords();if(lastCoords.length)renderResults();toast("削除しました")});
+  });
+}
+
+/* ============ タブ ============ */
+function showTab(name){
+  Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.setAttribute("aria-selected",t.dataset.tab===name?"true":"false")});
+  Array.prototype.forEach.call(document.querySelectorAll("section.panel"),function(p){p.classList.toggle("active",p.id==="panel-"+name)});
+}
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){
+  t.addEventListener("click",function(){showTab(t.dataset.tab)});
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){
+  b.addEventListener("click",function(){showTab(b.dataset.goto);$("panel-"+b.dataset.goto).scrollIntoView({behavior:"smooth"})});
+});
+
+/* ============ ダウンロード（1ファイル） ============ */
+function downloadApp(){
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="app2.html";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("app2.html をダウンロードしました");
+}
+$("downloadTop").addEventListener("click",downloadApp);
+$("downloadBottom").addEventListener("click",downloadApp);
+
+/* ============ 初期化 ============ */
+buildChoices("trendSeasons",SEASONS,state.trendSeason,function(k){state.trendSeason=k;persist();renderTrend()},true);
+buildChoices("tpoList",TPOS,state.tpoView,function(k){state.tpoView=k;persist();renderTpo()});
+buildChoices("selSeason",SEASONS,state.season,function(k){state.season=k;variant=0;persist()},true);
+buildChoices("selTpo",TPOS,state.tpo,function(k){state.tpo=k;variant=0;persist()});
+buildChoices("selStyle",STYLES,state.style,function(k){state.style=k;variant=0;persist()});
+buildChoices("selDir",DIRS,state.dir,function(k){state.dir=k;variant=0;persist()});
+buildChoices("selFeel",FEELS,state.feel,function(k){state.feel=k;variant=0;persist()});
+$("proposeBtn").addEventListener("click",function(){variant=0;propose();$("results").scrollIntoView({behavior:"smooth",block:"start"})});
+$("moreBtn").addEventListener("click",function(){variant+=3;propose()});
+$("clearBtn").addEventListener("click",function(){
+  save(LS.fav,[]);save(LS.hist,[]);renderRecords();if(lastCoords.length)renderResults();toast("記録をすべて消しました");
+});
+renderTrend();renderTpo();renderRecords();
+</script>
+</body>
+</html>
